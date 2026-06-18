@@ -1,0 +1,46 @@
+interface GigabitEthernet0/0
+ nameif outside
+ security-level 0
+ ip address 190.217.45.130 255.255.255.248
+ no shutdown
+
+interface GigabitEthernet0/1
+ nameif inside
+ security-level 100
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+
+interface GigabitEthernet0/2
+ nameif dmz
+ security-level 50
+ ip address 10.0.2.1 255.255.255.0
+ no shutdown
+
+object network LAN_NETWORK
+ subnet 192.168.1.0 255.255.255.0
+ nat (inside,outside) dynamic interface
+
+object network WEB_SERVER
+ host 10.0.2.10
+ nat (dmz,outside) static 190.217.45.131
+
+access-list OUTSIDE_IN extended permit tcp any host 190.217.45.131 eq 443
+access-list OUTSIDE_IN extended permit tcp any host 190.217.45.131 eq 80
+access-list OUTSIDE_IN extended deny ip any 192.168.1.0 255.255.255.0
+access-list OUTSIDE_IN extended deny ip any 10.0.2.0 255.255.255.0
+access-group OUTSIDE_IN in interface outside
+
+access-list DMZ_TO_LAN extended permit tcp host 10.0.2.10 host 192.168.1.20 eq 3306
+access-list DMZ_TO_LAN extended deny ip any 192.168.1.0 255.255.255.0
+access-group DMZ_TO_LAN in interface dmz
+
+class-map inspection_default
+ match default-inspection-traffic
+policy-map global_policy
+ class inspection_default
+  inspect ftp
+  inspect http
+  inspect smtp
+  inspect dns
+  inspect esmtp
+service-policy global_policy global

@@ -1,0 +1,19 @@
+crypto isakmp enable outside
+crypto isakmp policy 10
+ authentication pre-share
+ encryption aes-256
+ hash sha256
+ group 14
+ lifetime 86400
+
+tunnel-group 200.48.92.75 type ipsec-l2l
+tunnel-group 200.48.92.75 ipsec-attributes
+ pre-shared-key Inno@V3ctoR#2024
+
+crypto ipsec transform-set TSET_AES esp-aes-256 esp-sha256-hmac
+ mode tunnel
+
+crypto map CMAP_LIMA 10 match address VPN_TRAFFIC
+crypto map CMAP_LIMA 10 set peer 200.48.92.75
+crypto map CMAP_LIMA 10 set transform-set TSET_AES
+crypto map CMAP_LIMA interface outside

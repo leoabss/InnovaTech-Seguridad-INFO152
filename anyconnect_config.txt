@@ -1,0 +1,15 @@
+webvpn
+ enable outside
+ anyconnect image disk0:/anyconnect-win-4.10.07073-k9.pkg 1
+ anyconnect enable
+
+ip local pool VPN_POOL 172.16.10.10-172.16.10.50 mask 255.255.255.0
+
+group-policy GP_INNOVATECH internal
+group-policy GP_INNOVATECH attributes
+ vpn-tunnel-protocol ssl-client
+ split-tunnel-policy tunnelall
+ dns-server value 192.168.1.5
+
+username vpn.jlopez password Jl0p3z@Inno#2024 encrypted
+username vpn.mramirez password Mr4m1r3z@Sec! encrypted

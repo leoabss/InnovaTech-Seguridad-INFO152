@@ -1,0 +1,36 @@
+# Generar llave privada RSA 4096 bits
+openssl genrsa -aes256 -passout pass:Inno@Sec#2024 -out innovatech_private.pem 4096
+
+# Extraer llave pública
+openssl rsa -in innovatech_private.pem -passin pass:Inno@Sec#2024 -pubout -out innovatech_public.pem
+
+# Cifrar archivo con AES-256-CBC
+openssl enc -aes-256-cbc -salt -pbkdf2 -iter 100000 \
+  -in clientes_confidencial.txt \
+  -out clientes_cifrado.enc \
+  -pass pass:AES_Inno@2024#Secure
+
+# Descifrar archivo
+openssl enc -aes-256-cbc -d -pbkdf2 -iter 100000 \
+  -in clientes_cifrado.enc \
+  -out clientes_descifrado.txt \
+  -pass pass:AES_Inno@2024#Secure
+
+# Crear CA raíz
+openssl genrsa -aes256 -out /etc/pki/innovatech-ca/private/ca.key.pem 4096
+openssl req -config openssl.cnf -key /etc/pki/innovatech-ca/private/ca.key.pem \
+  -new -x509 -days 3650 -sha256 -extensions v3_ca \
+  -out /etc/pki/innovatech-ca/certs/ca.cert.pem \
+  -subj "/C=PE/ST=Lima/L=San Isidro/O=InnovaTech Solutions SAC/CN=InnovaTech Root CA"
+
+# Generar CSR servidor web
+openssl req -newkey rsa:2048 -nodes \
+  -keyout /etc/apache2/ssl/innovatech_web.key \
+  -out /etc/apache2/ssl/innovatech_web.csr \
+  -subj "/C=PE/ST=Lima/O=InnovaTech Solutions SAC/CN=www.innovatech-solutions.pe"
+
+# Firmar CSR con CA raíz
+openssl ca -config openssl.cnf -days 825 -sha256 \
+  -in /etc/apache2/ssl/innovatech_web.csr \
+  -out /etc/apache2/ssl/innovatech_web.crt \
+  -extensions server_cert
